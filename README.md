@@ -1,4 +1,4 @@
-# Moral-Judgment Survey Stats
+# Survey Hypothesis Testing
 
 [![CI](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml)
 
