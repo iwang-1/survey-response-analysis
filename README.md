@@ -1,6 +1,6 @@
 # Survey Hypothesis Testing
 
-[![CI](https://github.com/iwang-1/survey-hypothesis-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/survey-hypothesis-testing/actions/workflows/ci.yml)
+[![CI](https://github.com/iwang-1/survey-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/survey-stats/actions/workflows/ci.yml)
 
 A small, tested Python package for analysing a multi-wave "Am I a jerk?" survey: it harmonises four separately exported CSV waves, then runs chi-squared tests with a Bonferroni correction. It answers questions such as "does swapping the genders in a scenario change how people judge it?" while keeping the multiple-comparison problem visible. Each analysis returns a DataFrame with the raw p-value, the corrected p-value and both significance flags.
 
@@ -10,7 +10,7 @@ A small, tested Python package for analysing a multi-wave "Am I a jerk?" survey:
 |---|---|
 | `gender_swap(df, QUESTION_PAIRS)` | 10 scenario pairs, identical except for the genders involved: does the Not / Strongly split differ? Reports each wording's share and the gap in points. |
 | `compare_waves(a, b)` | The two 2023 waves ask the same questions, but one opens with a "are you a good person?" priming question: does it shift answers? |
-| `compare_groups(df, col)` | Every scenario question against religiousness, year in school, or any other column. |
+| `compare_groups(df, col)` | Every scenario question against religiousness, education level, or any other column. |
 | `time_of_day(df)` | Do answers differ by morning / afternoon / evening / night? |
 | `clean_dataframe(df)` | Per-wave cleaning: whitespace, embedded newlines and quote characters in question text, age stored as `int` in some files and `str` in others, a "Famale" typo. Returns a copy. |
 
