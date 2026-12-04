@@ -1,6 +1,6 @@
 # Survey Hypothesis Testing
 
-[![CI](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml)
+[![CI](https://github.com/iwang-1/survey-hypothesis-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/survey-hypothesis-testing/actions/workflows/ci.yml)
 
 A small, tested Python package for analysing a multi-wave "Am I a jerk?" survey: it harmonises four separately exported CSV waves, then runs chi-squared tests with a Bonferroni correction. It answers questions such as "does swapping the genders in a scenario change how people judge it?" while keeping the multiple-comparison problem visible. Each analysis returns a DataFrame with the raw p-value, the corrected p-value and both significance flags.
 
