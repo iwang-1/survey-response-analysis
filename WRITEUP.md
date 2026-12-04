@@ -50,7 +50,7 @@ results that look significant on their raw p-value do not survive correction.
 
 - The **gender-swap** analysis is the clearest signal: a subset of scenarios show a
   significant difference in judgment when only the subject's gender is changed
-  (see the companion gender-perception project for that analysis in depth).
+  (see [`docs/GENDER_SWAP_WRITEUP.md`](docs/GENDER_SWAP_WRITEUP.md) for that analysis in depth).
 - Most other factors (priming, education level, time of day) show few or no
   differences that survive Bonferroni correction — a reminder that with enough
   questions, some raw p-values will dip below 0.05 by chance alone.

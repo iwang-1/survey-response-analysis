@@ -1,51 +1,43 @@
-# Survey Response Analysis
+# Moral-Judgment Survey Stats
 
-Cleaning and statistical analysis of a private multi-wave survey dataset: a reusable cleaning function, then a series of chi-squared hypothesis tests (with Bonferroni correction) probing what actually shifts people's answers to moral-judgment questions.
+[![CI](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/iwang-1/moral-judgment-survey-stats/actions/workflows/ci.yml)
 
-## The idea
-
-The dataset spans four survey waves (two 2023 waves, a 2024 wave, and a 2025 wave). Each wave combines demographic questions — age, gender, political self-description, upbringing, religiousness, education level — with a bank of "Am I a jerk?"-style moral-judgment scenarios answered on a Not / Somewhat / Strongly a jerk scale. The waves were collected separately, so they arrive with inconsistent formatting; this project first makes them mergeable, then asks which factors — priming, gender framing, religiousness, education level, time of day — measurably move responses.
-
-## Cleaning: `clean_dataframe()`
-
-A reusable function applied to each wave before merging:
-
-- strips whitespace from column names
-- replaces embedded newlines in question text (identical questions otherwise look different across files)
-- unifies quote characters (`"` → `'`) for the same reason
-- coerces age to a consistent integer type (stored as `int` in some files, `str` in others)
-- fixes a "Famale" → "Female" typo in the gender column
-
-The cleaned waves are merged with an outer `pd.concat`, so wave-specific questions survive as sparse columns.
+A small, tested Python package for analysing a multi-wave "Am I a jerk?" survey: it harmonises four separately exported CSV waves, then runs chi-squared tests with a Bonferroni correction. It answers questions such as "does swapping the genders in a scenario change how people judge it?" while keeping the multiple-comparison problem visible. Each analysis returns a DataFrame with the raw p-value, the corrected p-value and both significance flags.
 
 ## Analyses
 
-1. **Political beliefs vs. upbringing** — stacked bar chart from a row-normalized crosstab of respondents' self-description against how they describe the adults they grew up with
-2. **Distribution of political beliefs** — overall breakdown across all respondents
-3. **Priming effect** — the two 2023 waves share the same questions, except one wave opened with an extra "are you a good person?" priming question; chi-squared test per shared question, Bonferroni-corrected
-4. **Gender-swap effect** — 10 scenario pairs that are word-for-word identical except for the genders involved (brother/sister, husband/wife, ...); chi-squared per pair on the Not / Strongly response counts
-5. **Survey completion times** — histogram of the timestamp hour across all responses
-6. **Religiousness influence** — chi-squared of every scenario question against self-rated religiousness, tracking the most strongly influenced question
-7. **Education-level effect** — do graduate-level respondents answer any question significantly differently from undergraduate-level respondents? (chi-squared)
-8. **Time-of-day effect** — responses binned into morning / afternoon / evening / night, chi-squared per question
-
-Every hypothesis test prints a table of raw p-values alongside Bonferroni-corrected ones (p × number of tests), with significance flagged both ways — the corrected column is the honest one when running dozens of tests at once.
-
-## Repository contents
-
-| File | Description |
+| Function | Question |
 |---|---|
-| `survey_analysis.ipynb` | The full analysis notebook: cleaning, merging, all eight analyses |
-| `WRITEUP.md` | Project writeup: data, method, and findings |
+| `gender_swap(df, QUESTION_PAIRS)` | 10 scenario pairs, identical except for the genders involved: does the Not / Strongly split differ? Reports each wording's share and the gap in points. |
+| `compare_waves(a, b)` | The two 2023 waves ask the same questions, but one opens with a "are you a good person?" priming question: does it shift answers? |
+| `compare_groups(df, col)` | Every scenario question against religiousness, year in school, or any other column. |
+| `time_of_day(df)` | Do answers differ by morning / afternoon / evening / night? |
+| `clean_dataframe(df)` | Per-wave cleaning: whitespace, embedded newlines and quote characters in question text, age stored as `int` in some files and `str` in others, a "Famale" typo. Returns a copy. |
 
-## Libraries
+Questions where either variable has fewer than two observed values are skipped, and Bonferroni-adjusted p-values are capped at 1.
 
-pandas, numpy, scipy.stats (`chi2_contingency`), matplotlib, seaborn.
+## Findings
 
-## Data note
+The most notable result is from the gender-swap pairs: **4 of 10 pairs differ at uncorrected p < 0.05**, with a swing of roughly 15% in those scenarios (brother/sister in the wedding party, a conflict with a father/mother, a separated husband/wife, the trust-fund partner). Gender shifts judgments in some scenarios but is not the main driver. Those figures come from the original notebook run, which tested each pair at an uncorrected 0.05; the package reports the Bonferroni-corrected value next to it. Priming, education level and time of day show few or no differences that survive correction, which is the point of the correction: with dozens of tests, some raw p-values dip below 0.05 by chance. See [`WRITEUP.md`](WRITEUP.md) and [`docs/GENDER_SWAP_WRITEUP.md`](docs/GENDER_SWAP_WRITEUP.md).
 
-The survey CSVs come from a private multi-wave survey dataset and are **not redistributed** in this repo. The notebook expects them in a local `data/` folder (`survey_2023_a.csv`, `survey_2023_b.csv`, `survey_2024.csv`, `survey_2025.csv`); without them it is for reading rather than re-running. Notebook outputs were cleared before publishing.
+## Run it
 
-## License
+```bash
+pip install -r requirements.txt pytest
+python -m pytest -q tests        # 11 offline tests on synthetic surveys
+python -m survey_stats           # all analyses on data/*.csv (private, not included)
+```
+
+The survey data is private, so the numbers above are **not reproducible from this repo**. The tests instead check each function against synthetic surveys with a known answer: a planted 40-point gender gap is found and "Somewhat" answers are ignored, a dependent question is flagged while an independent one is not, correction never makes a result more significant, and cleaning does not mutate its input. Without `data/` the CLI exits with a message rather than a traceback. It expects `survey_2023_a.csv`, `survey_2023_b.csv`, `survey_2024.csv` and `survey_2025.csv`.
+
+## Contents
+
+| Path | Description |
+|---|---|
+| `survey_stats/clean.py` | Wave loading and cleaning |
+| `survey_stats/chi2.py` | The tests and the Bonferroni correction |
+| `survey_stats/pairs.py` | The ten gender-swapped scenario pairs |
+| `tests/` | Offline unit tests |
+| `notebooks/` | The original exploratory notebooks (survey analysis and gender swap), outputs cleared |
 
 MIT — see [`LICENSE`](LICENSE).
